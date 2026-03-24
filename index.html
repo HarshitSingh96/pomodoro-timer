@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro — Focus Timer</title>
+  <meta name="description" content="A beautiful Pomodoro focus timer to boost your productivity. Stay focused with 25-minute work sessions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background orbs -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🍅</span>
+        <span class="logo-text">Pomodoro</span>
+      </div>
+      <div class="session-count" id="sessionCount">
+        <span class="session-label">Sessions</span>
+        <div class="session-dots" id="sessionDots" aria-label="Completed sessions"></div>
+      </div>
+    </header>
+
+    <!-- Mode Tabs -->
+    <nav class="mode-tabs" role="tablist" aria-label="Timer modes">
+      <button class="tab active" id="tab-focus" role="tab" aria-selected="true" data-mode="focus" data-duration="1500">
+        Focus
+      </button>
+      <button class="tab" id="tab-short" role="tab" aria-selected="false" data-mode="short" data-duration="300">
+        Short Break
+      </button>
+      <button class="tab" id="tab-long" role="tab" aria-selected="false" data-mode="long" data-duration="900">
+        Long Break
+      </button>
+    </nav>
+
+    <!-- Timer Card -->
+    <main class="timer-card" role="main">
+      <div class="timer-ring-wrapper">
+        <svg class="timer-ring" id="timerRing" viewBox="0 0 300 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#ff6b6b" />
+              <stop offset="50%" style="stop-color:#ee5a24" />
+              <stop offset="100%" style="stop-color:#ff9f43" />
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Background track -->
+          <circle class="ring-track" cx="150" cy="150" r="130" />
+          <!-- Progress arc -->
+          <circle class="ring-progress" id="ringProgress" cx="150" cy="150" r="130" />
+        </svg>
+
+        <!-- Timer Display -->
+        <div class="timer-display">
+          <div class="timer-time" id="timerTime" aria-live="polite" aria-atomic="true">25:00</div>
+          <div class="timer-label" id="timerLabel">Focus Time</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="btn-icon" id="btnReset" title="Reset timer" aria-label="Reset timer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <button class="btn-primary" id="btnStartPause" aria-label="Start timer">
+          <span class="btn-icon-play" id="playIcon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </span>
+          <span class="btn-icon-pause hidden" id="pauseIcon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+          </span>
+        </button>
+
+        <button class="btn-icon" id="btnSkip" title="Skip to next" aria-label="Skip to next session">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 18l8.5-6L6 6v12zm.5-6l6-4.25v8.5L6.5 12zM16 6v12h2V6h-2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-bar-wrapper" aria-label="Timer progress">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <!-- Status message -->
+      <p class="status-message" id="statusMessage">Ready to focus? Hit start!</p>
+    </main>
+
+    <!-- Stats Row -->
+    <section class="stats-row" aria-label="Today's stats">
+      <div class="stat-item">
+        <div class="stat-value" id="statFocus">0</div>
+        <div class="stat-label">Focused (min)</div>
+      </div>
+      <div class="stat-divider" aria-hidden="true"></div>
+      <div class="stat-item">
+        <div class="stat-value" id="statSessions">0</div>
+        <div class="stat-label">Sessions</div>
+      </div>
+      <div class="stat-divider" aria-hidden="true"></div>
+      <div class="stat-item">
+        <div class="stat-value" id="statStreak">0</div>
+        <div class="stat-label">Day Streak 🔥</div>
+      </div>
+    </section>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
